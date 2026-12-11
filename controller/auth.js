@@ -139,7 +139,7 @@ exports.deleteUser = async (req, res, next) => {
             error.statusCode = 404;
             throw error
         }
-        res.status(200).json({ massage: "User Deleted Successfully" })
+        res.status(200).json({ message: "User Deleted Successfully" })
     } catch (err) {
         next(err)
     }
@@ -158,7 +158,7 @@ exports.changeUserStatus = async (req , res , next) => {
         success.password = undefined
         res.status(200).json({
             user: success,
-            massage:"User Status Changed Successfully"
+            message:"User Status Changed Successfully"
         })
     } catch (err) {
         next(err)

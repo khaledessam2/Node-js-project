@@ -34,7 +34,7 @@ exports.createTask = async (req, res, next) => {
     try {
         const err = validationResult(req);
         if (!err.isEmpty()) {
-            return res.status(400).json({ massage: "title invalid", errors: err.array() })
+            return res.status(400).json({ message: "title invalid", errors: err.array() })
         }
         if (!req.file) {
             throw httpError("No Image Uploaded", 422)
@@ -51,7 +51,7 @@ exports.createTask = async (req, res, next) => {
             deadline: req.body.deadline,
         }).save()
         await userSchema.updateOne({ _id: user._id }, { $inc: { assignedTasks: 1 } })
-        res.status(201).json({ massage: "Task Created Successfully" })
+        res.status(201).json({ message: "Task Created Successfully" })
     } catch (err) {
         next(err)
     }
@@ -61,7 +61,7 @@ exports.editTask = async (req, res, next) => {
     try {
         const err = validationResult(req);
         if (!err.isEmpty()) {
-            return res.status(400).json({ massage: "title invalid", errors: err.array() })
+            return res.status(400).json({ message: "title invalid", errors: err.array() })
         }
         let image = req.body.image
         if (req.file) {
@@ -83,7 +83,7 @@ exports.editTask = async (req, res, next) => {
         task.userId = req.body.userId;
         task.image = image;
         await task.save()
-        res.status(200).json({ massage: "Task Updated Successfully" })
+        res.status(200).json({ message: "Task Updated Successfully" })
     } catch (err) {
         next(err)
     }
@@ -100,7 +100,7 @@ exports.deleteTask = async (req, res, next) => {
         if (task.status !== "Complete") {
             await userSchema.updateOne({ _id: task.userId, assignedTasks: { $gt: 0 } }, { $inc: { assignedTasks: -1 } })
         }
-        res.status(200).json({ massage: "Task Updated Successfully" })
+        res.status(200).json({ message: "Task Deleted Successfully" })
     } catch (err) {
         next(err)
     }
@@ -146,7 +146,7 @@ exports.completeTask = async (req, res, next) => {
             await task.save()
             await userSchema.updateOne({ _id: task.userId, assignedTasks: { $gt: 0 } }, { $inc: { assignedTasks: -1 } })
         }
-        res.status(200).json({ massage: "Task Complete Successfully" })
+        res.status(200).json({ message: "Task Complete Successfully" })
     } catch (err) {
         next(err)
     }
