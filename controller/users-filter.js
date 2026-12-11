@@ -1,14 +1,10 @@
+const escapeRegex = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-exports.userfilter = (req , res , next) => {
-    let queries = req.query,
-    filteration = {};
-    Object.entries(queries).forEach(([key , value]) => {
-        if(value && key !== 'page' && key !== "limit") {
-            if(key == "name") {
-                filteration['username'] ={$regex: value }
-            }
-        }
-    })
-    res.locals.userfilter = filteration
-    next()
+exports.userfilter = (req, res, next) => {
+    const filteration = {};
+    if (typeof req.query.name === 'string' && req.query.name) {
+        filteration.username = { $regex: escapeRegex(req.query.name), $options: 'i' };
+    }
+    res.locals.userfilter = filteration;
+    next();
 }

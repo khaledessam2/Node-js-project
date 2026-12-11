@@ -58,7 +58,7 @@ app.use('/auth' , authRoute)
 app.use((error, req, res, next) => {
     const status = error.statusCode || 500;
     const message = error.message;
-    res.status(status).json({ message: message });
+    res.status(status).json({ message: message, data: error.data });
   });
 if (!process.env.VERCEL) {
     DBConcction().then(() => app.listen(port))

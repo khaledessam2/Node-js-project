@@ -1,28 +1,20 @@
 const jwt = require('jsonwebtoken');
 
-module.exports = (req  , res , next) => {
-    let decodeToken;
-    if(!req.get('Authorization')) {
+module.exports = (req, res, next) => {
+    const header = req.get('Authorization');
+    if (!header) {
         const error = new Error("Not Authenticated..");
         error.statusCode = 401;
-        throw error
+        return next(error);
     }
-    const token = req.get('Authorization').split(' ')[1]
+    const token = header.split(' ')[1];
 
     try {
-        decodeToken = jwt.verify(token , 'MohamedYossryFaxil');
-        req['userData'] = decodeToken
-    }catch(err) {
-        err.statusCode = 500;
-        throw err
-    }
-
-    if(!decodeToken) {
+        req.userData = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
         const error = new Error("Not Authenticated");
         error.statusCode = 401;
-        throw error
+        return next(error);
     }
-
-
-    next()
+    next();
 }
