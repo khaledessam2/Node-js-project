@@ -35,7 +35,19 @@ const fileFilter = (req, file, cb) => {
     
     // app.use(bodyParser.urlencoded()); // x-www-form-urlencoded <form>
    // const specs = swaggerJsDoc(options);
-    app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+    // Swagger assets come from a CDN: serverless can't serve swagger-ui-dist from node_modules
+    const SWAGGER_CDN = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3";
+    app.use("/api-docs", swaggerUi.serve, (req, res, next) => {
+      // "/" first = the server the docs are opened from (works on Vercel and locally)
+      const doc = {
+        ...swaggerDocument,
+        servers: [{ url: "/", description: "Current server" }, ...(swaggerDocument.servers || [])]
+      };
+      swaggerUi.setup(doc, {
+        customCssUrl: SWAGGER_CDN + "/swagger-ui.min.css",
+        customJs: [SWAGGER_CDN + "/swagger-ui-bundle.min.js", SWAGGER_CDN + "/swagger-ui-standalone-preset.min.js"]
+      })(req, res, next);
+    });
     app.use(bodyParser.json()); // application/json
   app.use(
     multer({ storage: fileStorage, fileFilter: fileFilter }).single('image')
